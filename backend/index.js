@@ -1,18 +1,38 @@
+const express = require('express');
 const pool = require('./db');
 
-async function main() {
+const app = express();
+const PORT = Number(process.env.PORT) || 3000;
+
+app.use(express.json());
+
+app.get('/api/autos', async (req, res) => {
     try {
-        const [rows] = await pool.query(
-            'SELECT auto_id, model, daily_rate FROM auto'
-        );
+        const [rows] = await pool.query(`
+            SELECT
+                a.auto_id,
+                m.mark_name,
+                a.model,
+                t.type_name,
+                a.year,
+                a.daily_rate
+            FROM auto a
+            JOIN mark m ON a.mark_id = m.mark_id
+            JOIN type t ON a.type_id = t.type_id
+            WHERE a.is_active = TRUE
+            ORDER BY a.auto_id
+        `);
 
-        console.log('Подключение к MySQL успешно!');
-        console.table(rows);
+        res.json(rows);
     } catch (error) {
-        console.error('Ошибка подключения:', error.message);
-    } finally {
-        await pool.end();
-    }
-}
+        console.error(error);
 
-main();
+        res.status(500).json({
+            error: 'Ошибка сервера'
+        });
+    }
+});
+
+app.listen(PORT, '127.0.0.1', () => {
+    console.log(`Сервер запущен: http://127.0.0.1:${PORT}`);
+});
