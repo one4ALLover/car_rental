@@ -1,10 +1,17 @@
 const express = require('express');
 const pool = require('./db');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const authRouter = require('./routes/auth');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-app.use(express.json());
+app.use(helmet());
+app.use(express.json({ limit: '16kb' }));
+app.use(cookieParser());
+
+app.use('/api/auth', authRouter);
 
 app.get('/api/autos', async (req, res) => {
     try {
