@@ -1,7 +1,12 @@
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const pool = require('../db');
-const { requireAuth } = require('../middleware/auth');
+
+
+const {
+    requireAuth,
+    requireAdmin
+} = require('../middleware/auth');
 
 const {
     hashPassword,
@@ -11,6 +16,7 @@ const {
 } = require('../utils/security');
 
 const router = express.Router();
+const DUMMY_PASSWORD_HASH = '$argon2id$v=19$m=65536,t=3,p=1$P9BeatMV4BMNeRjJk476Sw$3C+V9mRCefhd1FbWUh7AruPBqTZdKL+ivUWewgLILD4';
 
 // Настройки сессии
 
@@ -165,10 +171,18 @@ router.post('/login', loginLimiter, async (req, res) => {
 
         const user = rows[0];
 
+        const passwordHash =
+            user?.password_hash ?? DUMMY_PASSWORD_HASH;
+
+        const passwordValid = await verifyPassword(
+            passwordHash,
+            password
+        );
+
         if (
             !user ||
             !user.is_active ||
-            !(await verifyPassword(user.password_hash, password))
+            !passwordValid
         ) {
             return res.status(401).json({
                 error: 'Неверный логин или пароль'
@@ -247,5 +261,16 @@ router.post('/logout', requireAuth, async (req, res) => {
         });
     }
 });
+
+router.get(
+    '/admin-check',
+    requireAuth,
+    requireAdmin,
+    (req, res) => {
+        res.json({
+            message: 'Доступ администратора разрешён'
+        });
+    }
+);
 
 module.exports = router;
