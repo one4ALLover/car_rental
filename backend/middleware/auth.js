@@ -65,7 +65,24 @@ function requireAdmin(req, res, next) {
     next();
 }
 
+function requireClient(req, res, next) {
+    if (!req.user) {
+        return res.status(401).json({
+            error: 'Необходима авторизация'
+        });
+    }
+
+    if (req.user.role !== 'client' || !req.user.client_id) {
+        return res.status(403).json({
+            error: 'Доступ разрешён только клиентам'
+        });
+    }
+
+    next();
+}
+
 module.exports = {
     requireAuth,
-    requireAdmin
+    requireAdmin,
+    requireClient
 };

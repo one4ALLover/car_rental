@@ -5,6 +5,7 @@ const cookieParser = require('cookie-parser');
 const { startSessionCleanup } = require('./utils/sessions');
 
 const authRouter = require('./routes/auth');
+const ordersRouter = require('./routes/orders');
 const csrfProtection = require('./middleware/csrf');
 
 const app = express();
@@ -21,6 +22,7 @@ app.use(csrfProtection);
 // Маршруты аутентификации
 
 app.use('/api/auth', authRouter);
+app.use('/api/orders', ordersRouter);
 
 // Каталог автомобилей
 
