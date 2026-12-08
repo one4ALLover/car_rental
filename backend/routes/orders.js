@@ -581,4 +581,180 @@ router.patch(
     }
 );
 
+// Начисление штрафа
+router.post('/:id/fines', requireAuth, requireAdmin, async (req, res) => {
+    const orderId = Number(req.params.id);
+    const { fine_id } = req.body ?? {};
+
+    if (
+        !Number.isSafeInteger(orderId) ||
+        orderId <= 0 ||
+        !Number.isSafeInteger(fine_id) ||
+        fine_id <= 0
+    ) {
+        return res.status(400).json({
+            error: 'Некорректные данные'
+        });
+    }
+
+    let connection;
+
+    try {
+        connection = await pool.getConnection();
+        await connection.beginTransaction();
+
+        // Получаем и блокируем заказ
+        const [orders] = await connection.execute(`
+            SELECT order_id, status
+            FROM orrder
+            WHERE order_id = ?
+            FOR UPDATE
+        `, [orderId]);
+
+        if (orders.length === 0) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                error: 'Заказ не найден'
+            });
+        }
+
+        const order = orders[0];
+
+        // Проверяем статус аренды
+        if (!['active', 'completed'].includes(order.status)) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                error: 'Начисление штрафа невозможно'
+            });
+        }
+
+        // Проверяем существование штрафа
+        const [fines] = await connection.execute(`
+            SELECT fine_id, cost
+            FROM fine
+            WHERE fine_id = ?
+            FOR SHARE
+        `, [fine_id]);
+
+        if (fines.length === 0) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                error: 'Штраф не найден'
+            });
+        }
+
+        if (
+            fines[0].cost === null ||
+            Number(fines[0].cost) <= 0
+        ) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                error: 'Некорректная стоимость штрафа'
+            });
+        }
+
+        // Начисляем штраф
+        await connection.execute(`
+            INSERT INTO fine_order (order_id, fine_id)
+            VALUES (?, ?)
+        `, [orderId, fine_id]);
+
+        // Получаем обновлённую стоимость заказа
+        const [updatedOrders] = await connection.execute(`
+            SELECT result
+            FROM orrder
+            WHERE order_id = ?
+        `, [orderId]);
+
+        await connection.commit();
+
+        return res.status(201).json({
+            message: 'Штраф успешно начислен',
+            result: updatedOrders[0].result
+        });
+
+    } catch (error) {
+        if (connection) {
+            await connection.rollback();
+        }
+
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                error: 'Этот штраф уже начислен'
+            });
+        }
+
+        console.error(error);
+
+        return res.status(500).json({
+            error: 'Ошибка сервера'
+        });
+
+    } finally {
+        if (connection) {
+            connection.release();
+        }
+    }
+});
+
+// Получение штрафов конкретного заказа
+router.get('/:id/fines', requireAuth, async (req, res) => {
+    const orderId = Number(req.params.id);
+
+    if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+        return res.status(400).json({
+            error: 'Некорректный ID заказа'
+        });
+    }
+
+    try {
+        const [orders] = await pool.execute(`
+            SELECT order_id, client_id
+            FROM orrder
+            WHERE order_id = ?
+        `, [orderId]);
+
+        const order = orders[0];
+
+        if (
+            !order ||
+            (
+                req.user.role !== 'admin' &&
+                (
+                    req.user.role !== 'client' ||
+                    req.user.client_id !== order.client_id
+                )
+            )
+        ) {
+            return res.status(404).json({
+                error: 'Заказ не найден'
+            });
+        }
+
+        const [fines] = await pool.execute(`
+            SELECT
+                f.fine_id,
+                f.type,
+                f.cost
+            FROM fine_order fo
+            JOIN fine f ON fo.fine_id = f.fine_id
+            WHERE fo.order_id = ?
+            ORDER BY f.fine_id
+        `, [orderId]);
+
+        return res.json(fines);
+
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            error: 'Ошибка сервера'
+        });
+    }
+});
+
 module.exports = router;

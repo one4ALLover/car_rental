@@ -90,3 +90,20 @@ export function completeOrder(id) {
         method: 'PATCH'
     })
 }
+
+export function getFines() {
+    return request('/fines')
+}
+
+export function getOrderFines(orderId) {
+    return request(`/orders/${orderId}/fines`)
+}
+
+export function addOrderFine(orderId, fineId) {
+    return request(`/orders/${orderId}/fines`, {
+        method: 'POST',
+        body: JSON.stringify({
+            fine_id: fineId
+        })
+    })
+}

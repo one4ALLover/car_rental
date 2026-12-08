@@ -3,6 +3,7 @@ const pool = require('./db');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const { startSessionCleanup } = require('./utils/sessions');
+const finesRouter = require('./routes/fines');
 
 const authRouter = require('./routes/auth');
 const ordersRouter = require('./routes/orders');
@@ -23,6 +24,7 @@ app.use(csrfProtection);
 
 app.use('/api/auth', authRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/fines', finesRouter);
 
 // Каталог автомобилей
 

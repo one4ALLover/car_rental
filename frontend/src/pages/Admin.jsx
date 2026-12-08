@@ -9,6 +9,8 @@ import {
 
 import OrderStatus from '../components/OrderStatus'
 import { formatDate } from '../utils/format'
+import OrderFines from '../components/OrderFines'
+import AddFine from '../components/AddFine'
 
 const actions = {
     approve: approveOrder,
@@ -30,6 +32,7 @@ function Admin() {
     const [error, setError] = useState('')
     const [processing, setProcessing] = useState(null)
     const [filter, setFilter] = useState('all')
+    const [fineVersion, setFineVersion] = useState(0)
 
     useEffect(() => {
         getOrders()
@@ -37,6 +40,18 @@ function Admin() {
             .catch(error => setError(error.message))
             .finally(() => setLoading(false))
     }, [])
+
+    async function handleFineSuccess() {
+        setError('')
+        setFineVersion(version => version + 1)
+
+        try {
+            const updatedOrders = await getOrders()
+            setOrders(updatedOrders)
+        } catch (error) {
+            setError(error.message)
+        }
+    }
 
     async function handleAction(orderId, action) {
         if (!window.confirm(confirmations[action])) {
@@ -173,6 +188,20 @@ function Admin() {
                                 Фактический возврат:{' '}
                                 {formatDate(order.actual_return_date)}
                             </p>
+                        )}
+
+                        {['active', 'completed'].includes(order.status) && (
+                            <>
+                                <OrderFines
+                                    key={`${order.order_id}-${fineVersion}`}
+                                    orderId={order.order_id}
+                                />
+
+                                <AddFine
+                                    orderId={order.order_id}
+                                    onSuccess={handleFineSuccess}
+                                />
+                            </>
                         )}
 
                         <div className="order-footer">

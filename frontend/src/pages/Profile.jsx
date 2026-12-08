@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getMyOrders, cancelOrder } from '../api/api'
 import OrderStatus from '../components/OrderStatus'
 import { formatDate } from '../utils/format'
+import OrderFines from '../components/OrderFines'
 
 function Profile({ user }) {
     const [orders, setOrders] = useState([])
@@ -105,6 +106,10 @@ function Profile({ user }) {
                                     Фактический возврат:{' '}
                                     {formatDate(order.actual_return_date)}
                                 </p>
+                            )}
+
+                            {['active', 'completed'].includes(order.status) && (
+                                <OrderFines orderId={order.order_id} />
                             )}
 
                             <div className="order-footer">
