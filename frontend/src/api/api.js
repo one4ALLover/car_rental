@@ -45,3 +45,48 @@ export function logout() {
 export function getMe() {
     return request('/auth/me')
 }
+
+export function createOrder(data) {
+    return request('/orders', {
+        method: 'POST',
+        body: JSON.stringify(data)
+    })
+}
+
+export function getMyOrders() {
+    return request('/orders/my')
+}
+
+export function getOrders() {
+    return request('/orders')
+}
+
+export function approveOrder(id) {
+    return request(`/orders/${id}/approve`, {
+        method: 'PATCH'
+    })
+}
+
+export function rejectOrder(id) {
+    return request(`/orders/${id}/reject`, {
+        method: 'PATCH'
+    })
+}
+
+export function cancelOrder(id) {
+    return request(`/orders/${id}/cancel`, {
+        method: 'PATCH'
+    })
+}
+
+export function issueOrder(id) {
+    return request(`/orders/${id}/issue`, {
+        method: 'PATCH'
+    })
+}
+
+export function completeOrder(id) {
+    return request(`/orders/${id}/complete`, {
+        method: 'PATCH'
+    })
+}

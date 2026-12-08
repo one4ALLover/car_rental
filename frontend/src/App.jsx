@@ -10,6 +10,9 @@ import Header from './components/Header'
 import Catalog from './pages/Catalog'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Booking from './pages/Booking'
+import Profile from './pages/Profile'
+import Admin from './pages/Admin'
 
 import { getMe, logout } from './api/api'
 
@@ -82,10 +85,10 @@ function App() {
 
                 <Routes>
                     <Route
-                        path="/"
-                        element={<Catalog />}
+                      path="/"
+                      element={<Catalog user={user} />}
                     />
-
+                    
                     <Route
                         path="/login"
                         element={
@@ -105,26 +108,38 @@ function App() {
                     />
 
                     <Route
-                        path="/profile"
-                        element={
-                            user?.role === 'client'
-                                ? <h1>Личный кабинет</h1>
-                                : <Navigate to="/" replace />
-                        }
+                      path="/profile"
+                      element={
+                        user?.role === 'client'
+                          ? <Profile user={user} />
+                          : <Navigate to="/" replace />
+                      }
                     />
 
                     <Route
                         path="/admin"
                         element={
                             user?.role === 'admin'
-                                ? <h1>Панель управления</h1>
-                                : <Navigate to="/" replace />
+                              ? <Admin />
+                              : <Navigate to="/" replace />
                         }
                     />
 
                     <Route
                         path="*"
                         element={<h1>Страница не найдена</h1>}
+                    />
+
+                    <Route
+                      path="/booking/:id"
+                      element={
+                        user?.role === 'client'
+                          ? <Booking />
+                          : <Navigate
+                            to={user ? '/' : '/login'}
+                            replace
+                          />
+                      }
                     />
                 </Routes>
             </main>

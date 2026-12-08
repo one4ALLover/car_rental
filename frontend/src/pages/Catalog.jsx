@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { getAutos } from '../api/api'
 import CarCard from '../components/CarCard'
 
-function Catalog() {
+function Catalog({ user }) {
     const [autos, setAutos] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
@@ -27,13 +27,14 @@ function Catalog() {
             <h1>Каталог автомобилей</h1>
 
             <div className="car-grid">
-                {autos.map(auto => (
-                    <CarCard
-                        key={auto.auto_id}
-                        auto={auto}
-                    />
-                ))}
-            </div>
+    {autos.map(auto => (
+        <CarCard
+            key={auto.auto_id}
+            auto={auto}
+            user={user}
+        />
+    ))}
+</div>
         </section>
     )
 }
