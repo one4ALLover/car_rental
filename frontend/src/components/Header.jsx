@@ -31,6 +31,12 @@ function Header({ user, onLogout }) {
                                 </NavLink>
                             )}
 
+                            {user?.role === 'admin' && (
+                                <Link to="/admin/fleet">
+                                    Автопарк
+                                </Link>
+                            )}
+
                             {user.role === 'admin' && (
                                 <NavLink to="/admin">
                                     Панель управления

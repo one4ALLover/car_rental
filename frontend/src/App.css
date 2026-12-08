@@ -491,3 +491,47 @@ button:disabled {
 .add-fine-form .order-actions {
     margin-top: 0;
 }
+
+.fleet-form {
+    padding: 24px;
+    margin-bottom: 24px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.fleet-form h2 {
+    margin-top: 0;
+}
+
+.fleet-form-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(220px, 1fr)
+    );
+    gap: 20px;
+}
+
+.fleet-form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.fleet-form-grid input,
+.fleet-form-grid select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+    font-weight: 400;
+}
+
+.fleet-form .order-actions {
+    margin-top: 24px;
+}

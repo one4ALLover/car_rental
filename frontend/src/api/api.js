@@ -10,17 +10,24 @@ async function request(path, options = {}) {
 
     const data = await response.json()
 
-if (!response.ok) {
-    const error = new Error(data.error || 'Ошибка запроса')
-    error.status = response.status
-    throw error
-}
+    if (!response.ok) {
+        const error = new Error(data.error || 'Ошибка запроса')
+        error.status = response.status
+        throw error
+    }
+
     return data
 }
+
+
+// Публичный каталог
 
 export function getAutos() {
     return request('/autos')
 }
+
+
+// Аутентификация
 
 export function register(data) {
     return request('/auth/register', {
@@ -45,6 +52,9 @@ export function logout() {
 export function getMe() {
     return request('/auth/me')
 }
+
+
+// Управление заказами
 
 export function createOrder(data) {
     return request('/orders', {
@@ -91,6 +101,9 @@ export function completeOrder(id) {
     })
 }
 
+
+// Управление штрафами
+
 export function getFines() {
     return request('/fines')
 }
@@ -104,6 +117,40 @@ export function addOrderFine(orderId, fineId) {
         method: 'POST',
         body: JSON.stringify({
             fine_id: fineId
+        })
+    })
+}
+
+
+// Управление автопарком
+
+export function getAdminAutos() {
+    return request('/autos/admin')
+}
+
+export function getAutoDictionaries() {
+    return request('/autos/dictionaries')
+}
+
+export function createAuto(data) {
+    return request('/autos', {
+        method: 'POST',
+        body: JSON.stringify(data)
+    })
+}
+
+export function updateAuto(id, data) {
+    return request(`/autos/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data)
+    })
+}
+
+export function updateAutoStatus(id, isActive) {
+    return request(`/autos/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+            is_active: isActive
         })
     })
 }
